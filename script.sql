@@ -1,0 +1,285 @@
+
+
+-- DO $$
+-- DECLARE
+--   --declarar
+--   valor_total DECIMAL(10, 2);
+--   cod_pedido INT := 1;
+-- BEGIN
+--   --chamar
+--   CALL sp_calcular_valor_de_um_pedido(cod_pedido, valor_total);
+--   --exibir
+--   RAISE NOTICE 'Valor total do pedido %: %', cod_pedido, valor_total;
+-- END;
+-- $$
+
+CREATE OR REPLACE PROCEDURE sp_calcular_valor_de_um_pedido(
+  IN cod_pedido INT,
+  OUT valor_total DECIMAL(10, 2)
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  SELECT SUM(valor) FROM
+  tb_pedido p INNER JOIN tb_item_pedido ip
+  ON p.cod_pedido = ip.cod_pedido
+  INNER JOIN tb_item i
+  ON ip.cod_item = i.cod_item
+  WHERE p.cod_pedido = $1 INTO valor_total;
+END;
+$$
+
+
+-- CALL sp_adicionar_item_a_pedido(4, 1);
+-- CALL sp_adicionar_item_a_pedido(2, 1);
+
+
+-- SELECT * FROM tb_item;
+
+-- CREATE OR REPLACE PROCEDURE sp_adicionar_item_a_pedido(
+--   IN cod_item INT,
+--   IN cod_pedido INT
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   --cadastrar o item na tabela certa, usando a notação $ para os parâmetros
+--   INSERT INTO tb_item_pedido (cod_item, cod_pedido) VALUES( $1, $2);
+--   --atualizar a data de modificação do pedido, colocando a data atual do sistema
+--   UPDATE tb_pedido p SET data_modificacao = CURRENT_TIMESTAMP
+--   WHERE p.cod_pedido = $2;
+-- END;
+-- $$
+
+
+-- DO $$
+-- DECLARE
+--   cod_pedido INT;
+--   cod_cliente INT;
+-- BEGIN
+--   SELECT c.cod_cliente FROM tb_cliente c
+--   WHERE c.nome LIKE '%Jo%' INTO cod_cliente;
+--   CALL sp_criar_pedido(cod_pedido, cod_cliente);
+--   RAISE NOTICE 'Código de pedido criado: %', cod_cliente;
+-- END;
+-- $$
+
+-- SELECT * FROM tb_pedido;
+
+-- CREATE OR REPLACE PROCEDURE sp_criar_pedido(
+--   OUT cod_pedido INT,
+--   IN cod_cliente INT  
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   INSERT INTO tb_pedido(cod_cliente) VALUES (cod_cliente);
+--   SELECT LASTVAL() INTO cod_pedido;
+-- END;
+-- $$
+
+-- SELECT * FROM tb_cliente;
+
+-- CALL sp_cadastrar_cliente('João');
+-- CALL sp_cadastrar_cliente('Maria');
+
+
+-- CREATE OR REPLACE PROCEDURE sp_cadastrar_cliente(
+--   IN nome VARCHAR(200),
+--   IN cod_cliente INT DEFAULT NULL
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   IF cod_cliente IS NULL THEN
+--     INSERT INTO tb_cliente (nome) VALUES(nome);
+--   ELSE
+--     INSERT INTO tb_cliente (cod_cliente, nome) VALUES (cod_cliente, nome);
+--   END IF;
+-- END;
+-- $$
+
+
+-- INSERT INTO tb_item
+-- (descricao, valor, cod_tipo) VALUES
+-- ('Coca-cola', 10, 1),
+-- ('Água', 5, 1),
+-- ('Coxinha', 7, 2),
+-- ('Hambúrguer', 15, 2);
+-- SELECT * FROM tb_item;
+
+
+-- -- INSERT INTO tb_tipo (descricao) VALUES ('Bebida'), ('Comida');
+-- SELECT * FROM tb_tipo;
+
+-- DROP TABLE IF EXISTS tb_item_pedido;
+-- CREATE TABLE IF NOT EXISTS tb_item_pedido(
+--   --surrogate key (chave substituta)
+--   cod_item_pedido SERIAL PRIMARY KEY,
+--   cod_item INT CONSTRAINT fk_item REFERENCES tb_item(cod_item),
+--   cod_pedido INT CONSTRAINT fk_pedido REFERENCES tb_pedido(cod_pedido)
+-- );
+
+-- DROP TABLE IF EXISTS tb_item;
+-- CREATE TABLE IF NOT EXISTS tb_item(
+--   cod_item SERIAL,
+--   descricao VARCHAR(200) NOT NULL,
+--   valor NUMERIC(10, 2) NOT NULL,
+--   cod_tipo INT NOT NULL,
+--   CONSTRAINT fk_tipo FOREIGN KEY (cod_tipo) REFERENCES tb_tipo(cod_tipo),
+--   CONSTRAINT pk_item PRIMARY KEY(cod_item)
+--  );
+
+-- CREATE TABLE IF NOT EXISTS tb_tipo(
+--   cod_tipo SERIAL PRIMARY KEY,
+--   descricao VARCHAR(200) NOT NULL
+-- );
+
+-- CREATE TABLE IF NOT EXISTS tb_cliente(
+--   cod_cliente SERIAL PRIMARY KEY,
+--   nome VARCHAR(200) NOT NULL
+-- );
+
+-- INSERT INTO tb_cliente(nome) VALUES ('Ana')
+-- INSERT INTO tb_cliente(nome) VALUES ('João')
+
+
+-- CREATE TABLE IF NOT EXISTS tb_pedido(
+--   cod_pedido SERIAL PRIMARY KEY,
+--   data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--   data_modificacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--   status VARCHAR(200) DEFAULT 'aberto',
+--   cod_cliente INT NOT NULL,
+--   CONSTRAINT fk_cliente FOREIGN KEY(cod_cliente) REFERENCES tb_cliente(cod_cliente)
+-- );
+-- INSERT INTO 
+--   tb_pedido (data_criacao, data_modificacao, status, cod_cliente)
+
+
+
+
+-- --VARIADIC
+-- CREATE OR REPLACE PROCEDURE sp_calcula_media(
+--   VARIADIC valores INT []
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- DECLARE
+--   media NUMERIC(10, 2) := 0;
+--   valor INT;
+-- BEGIN
+--   FOREACH valor IN ARRAY valores LOOP
+--     media := media + valor; 
+--   END LOOP;
+--   RAISE NOTICE 'Média: %', media / array_length(valores, 1);
+-- END;
+-- $$
+
+-- CALL sp_calcula_media(1);
+
+-- CALL sp_calcula_media(1, 2, 5, 4, 3, 2);
+
+-- CALL sp_calcula_media(2, 3);
+
+
+
+
+-- DO $$
+-- DECLARE
+--   valor1 INT := 2;
+--   valor2 INT := 3;
+-- BEGIN
+--   CALL sp_acha_maior_v3(valor1, valor2);
+--   RAISE NOTICE 'Maior: %', valor1;
+-- END;
+-- $$;
+
+
+-- DROP PROCEDURE IF EXISTS sp_acha_maior_v3;
+
+-- CREATE OR REPLACE PROCEDURE sp_acha_maior_v3(
+--   INOUT valor1 INT,
+--   IN valor2 INT
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   RAISE NOTICE 'valor em modo INOUT: %', valor1;
+--   IF  valor1 < valor2 THEN
+--     -- $1 := $2;
+--     valor1 := valor2;
+--   END IF;
+-- END;
+-- $$
+
+
+-- DO $$
+-- DECLARE
+--   resultado INT := 10;
+-- BEGIN
+--   CALL sp_acha_maior_v2(resultado, 2, 3);
+--   RAISE NOTICE '% é o maior', resultado;
+-- END;
+-- $$
+
+
+
+-- DROP PROCEDURE IF EXISTS sp_acha_maior_v2;
+-- CREATE OR REPLACE PROCEDURE sp_acha_maior_v2(
+--   OUT resultado INT,
+--   IN valor1 INT,
+--   IN valor2 INT
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   RAISE NOTICE 'resultado que chegou: %', resultado;
+--   CASE  
+--     WHEN valor1 > valor2 THEN
+--       $1 := valor1;
+--     ELSE
+--       resultado := valor2;
+--   END CASE;  
+-- END;
+-- $$
+
+
+
+-- CALL sp_acha_maior(2, 3);
+
+-- CREATE OR REPLACE PROCEDURE sp_acha_maior(
+--   IN valor1 INT,
+--   valor2 INT
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   IF valor1 > valor2 THEN
+--     RAISE NOTICE 'Valor % é o maior', valor1;
+--   ELSE
+--     RAISE NOTICE 'Valor % é o maior', valor2;
+--   END IF; 
+-- END;
+-- $$
+
+
+
+-- CALL sp_ola_usuario('Ana');
+-- CREATE OR REPLACE PROCEDURE sp_ola_usuario(nome VARCHAR(200))
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   RAISE NOTICE 'Olá, %', nome;
+--   RAISE NOTICE 'Olá, %', $1;
+-- END;
+-- $$
+
+-- CALL sp_ola_procedures();
+
+-- CREATE  OR REPLACE PROCEDURE sp_ola_procedures()
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   RAISE NOTICE 'Olá, procedures!';
+-- END;
+-- $$
