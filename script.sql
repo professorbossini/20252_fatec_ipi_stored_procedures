@@ -1,4 +1,78 @@
+-- -- Active: 1762258025029@@127.0.0.1@5432@20252_fatec_ipi_pbdi_rodrigo_bossini
+-- --simula a entrega de uma pessoa no restaurante que consome alguns itens e paga logo a seguir
+-- DO $$
+-- DECLARE
+--   v_troco DECIMAL(10, 2);
+--   v_valor_total_do_pedido DECIMAL(10, 2);
+--   v_valor_pago DECIMAL(10, 2) := 17;
+--   v_cod_cliente INT := 10;
+--   v_nome_cliente VARCHAR(200) := 'Ana Maria';
+--   v_cod_pedido INT;
+-- BEGIN
+--   CALL sp_cadastrar_cliente(v_nome_cliente, v_cod_cliente);
+--   CALL sp_criar_pedido(v_cod_pedido, v_cod_cliente);
+--   CALL sp_adicionar_item_a_pedido(1, v_cod_pedido);
+--   CALL sp_adicionar_item_a_pedido(3, v_cod_pedido);
+--   CALL sp_calcular_valor_de_um_pedido(v_cod_pedido, v_valor_total_do_pedido);
+--   CALL sp_fechar_pedido(v_valor_pago, v_cod_pedido);
+--   CALL sp_calcular_troco(v_troco, v_valor_total_do_pedido, v_valor_pago);
+--   RAISE NOTICE 'Seu troco é R$%', v_troco;
+-- END;
+-- $$
 
+-- SELECT * FROM tb_item;
+-- SELECT * FROM tb_pedido;
+
+-- CREATE OR REPLACE PROCEDURE sp_calcular_troco(
+--   OUT p_troco DECIMAL(10, 2),
+--   IN p_valor_total_do_pedido DECIMAL(10, 2),
+--   IN p_valor_pago DECIMAL(10, 2)
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   p_troco := p_valor_pago - p_valor_total_do_pedido;
+-- END;
+-- $$
+
+
+-- UPDATE tb_pedido SET 
+--       status = 'fechado',
+--       data_modificacao = CURRENT_TIMESTAMP
+--       WHERE cod_pedido = 2; 
+
+
+-- DO $$
+-- BEGIN
+--   CALL sp_fechar_pedido(21, 1);
+-- END;
+-- $$
+
+-- SELECT * FROM tb_pedido;
+
+
+-- DROP PROCEDURE sp_fechar_pedido;
+-- CREATE OR REPLACE PROCEDURE sp_fechar_pedido(
+--   IN p_valor_pago DECIMAL(10, 2),
+--   IN p_cod_pedido INT
+-- ) LANGUAGE plpgsql
+-- AS $$
+-- DECLARE
+--   valor_total_do_pedido DECIMAL(10, 2);
+-- BEGIN
+--   CALL sp_calcular_valor_de_um_pedido(p_cod_pedido, valor_total_do_pedido);
+--   IF p_valor_pago >= valor_total_do_pedido THEN
+--     UPDATE tb_pedido SET 
+--       status = 'fechado',
+--       data_modificacao = CURRENT_TIMESTAMP
+--       WHERE cod_pedido = p_cod_pedido;       
+--   ELSE
+--     RAISE NOTICE 
+--       'R$% é insuficiente para pagar o pedido de valor R$%',
+--       p_valor_pago, valor_total_do_pedido;
+--   END IF;
+-- END;
+-- $$
 
 -- DO $$
 -- DECLARE
@@ -13,21 +87,21 @@
 -- END;
 -- $$
 
-CREATE OR REPLACE PROCEDURE sp_calcular_valor_de_um_pedido(
-  IN cod_pedido INT,
-  OUT valor_total DECIMAL(10, 2)
-)
-LANGUAGE plpgsql
-AS $$
-BEGIN
-  SELECT SUM(valor) FROM
-  tb_pedido p INNER JOIN tb_item_pedido ip
-  ON p.cod_pedido = ip.cod_pedido
-  INNER JOIN tb_item i
-  ON ip.cod_item = i.cod_item
-  WHERE p.cod_pedido = $1 INTO valor_total;
-END;
-$$
+-- CREATE OR REPLACE PROCEDURE sp_calcular_valor_de_um_pedido(
+--   IN cod_pedido INT,
+--   OUT valor_total DECIMAL(10, 2)
+-- )
+-- LANGUAGE plpgsql
+-- AS $$
+-- BEGIN
+--   SELECT SUM(valor) FROM
+--   tb_pedido p INNER JOIN tb_item_pedido ip
+--   ON p.cod_pedido = ip.cod_pedido
+--   INNER JOIN tb_item i
+--   ON ip.cod_item = i.cod_item
+--   WHERE p.cod_pedido = $1 INTO valor_total;
+-- END;
+-- $$
 
 
 -- CALL sp_adicionar_item_a_pedido(4, 1);
